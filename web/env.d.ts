@@ -2,6 +2,7 @@
 
 import type {
   AppSettings,
+  ClipboardImagePayload,
   ComfyLogLine,
   ComfyProcessStatus,
   FindInPageOptions,
@@ -100,7 +101,7 @@ declare global {
       }
       image: {
         readMetadata: (filePath: string) => Promise<Record<string, unknown>>
-        readClipboardMetadata: () => Promise<Record<string, unknown>>
+        readClipboardImage: () => Promise<ClipboardImagePayload>
         loadPreviewFromPath: (targetPath: string, limit?: number) => Promise<GeneratedImage[]>
         resolveMovedPaths: (
           roots: string[],

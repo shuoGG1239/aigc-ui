@@ -99,7 +99,7 @@ contextBridge.exposeInMainWorld('api', {
   },
   image: {
     readMetadata: (filePath: string) => ipcRenderer.invoke(IPC.image.readMetadata, filePath),
-    readClipboardMetadata: () => ipcRenderer.invoke(IPC.image.readClipboardMetadata),
+    readClipboardImage: () => ipcRenderer.invoke(IPC.image.readClipboardImage),
     loadPreviewFromPath: (targetPath: string, limit?: number) =>
       ipcRenderer.invoke(IPC.image.loadPreviewFromPath, targetPath, limit),
     resolveMovedPaths: (roots: string[], paths: string[]) =>

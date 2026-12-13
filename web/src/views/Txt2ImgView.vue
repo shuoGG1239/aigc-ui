@@ -9,6 +9,7 @@ import PromptPoolPickMenu from '@/components/txt2img/PromptPoolPickMenu.vue'
 import Txt2ImgPreviewPanel from '@/components/txt2img/Txt2ImgPreviewPanel.vue'
 import { useToast } from '@/composables/useToast'
 import type { ModelFamily } from '@shared/family'
+import type { ClipboardImagePayload } from '@shared/ipc-types'
 import {
   BATCH_SIZE_MAX,
   BATCH_SIZE_MIN,
@@ -335,22 +336,39 @@ async function onApplyClipboard(): Promise<void> {
     base: store.form,
   }
 
-  // 1) Clipboard PNG (raw bytes / Explorer file path / NativeImage)
+  // 1) Clipboard image → always load it into the preview pane on the right,
+  //    then apply its PNG metadata when present (raw bytes / file path / bitmap).
+  let clip: ClipboardImagePayload | null = null
   try {
-    const info = await window.api.image.readClipboardMetadata()
-    const next = parseWorkflowParams(JSON.stringify(info), parseOpts)
-    await applyParsedForm(next)
-    toast.ok('已从剪贴板图片应用参数')
-    return
+    clip = await window.api.image.readClipboardImage()
   } catch {
-    // fall through to text
+    // ignore; fall through to text
+  }
+
+  if (clip?.image) {
+    store.prependResults([clip.image])
+  }
+
+  if (clip && Object.keys(clip.info).length) {
+    try {
+      const next = parseWorkflowParams(JSON.stringify(clip.info), parseOpts)
+      await applyParsedForm(next)
+      toast.ok('已从剪贴板图片应用参数')
+      return
+    } catch {
+      // fall through to text
+    }
   }
 
   // 2) Text / JSON parameters
   try {
     const text = await navigator.clipboard.readText()
     if (!text.trim()) {
-      toast.error('剪贴板中没有可识别的参数或图片元数据')
+      if (clip?.image) {
+        toast.info('已加载剪贴板图片，但没有可识别的生成参数')
+      } else {
+        toast.error('剪贴板中没有可识别的参数或图片元数据')
+      }
       return
     }
     const next = parseWorkflowParams(text, parseOpts)
@@ -454,7 +472,7 @@ function onNumberWheel(
             <button
               type="button"
               class="btn btn-ghost btn-icon"
-              title="从剪贴板应用参数（支持文本或 PNG 图片）"
+              title="从剪贴板应用参数（支持文本或 PNG 图片；图片会同时加载到预览区）"
               aria-label="从剪贴板应用参数"
               @click="onApplyClipboard"
             >

@@ -97,6 +97,14 @@ export interface GenerateResult {
   images: GeneratedImage[]
 }
 
+/** Renderer → main result for “从剪贴板应用参数”. */
+export interface ClipboardImagePayload {
+  /** PNG text chunks (empty when the clipboard image has none). */
+  info: Record<string, unknown>
+  /** The clipboard image itself; null when the clipboard holds no image. */
+  image: GeneratedImage | null
+}
+
 /** Live generate progress from ComfyUI WebSocket (`/ws`). */
 export interface GenerateProgress {
   /** 0-based index within the current batch. */

@@ -56,7 +56,7 @@ export const IPC = {
   },
   image: {
     readMetadata: 'image:readMetadata',
-    readClipboardMetadata: 'image:readClipboardMetadata',
+    readClipboardImage: 'image:readClipboardImage',
     loadPreviewFromPath: 'image:loadPreviewFromPath',
     resolveMovedPaths: 'image:resolveMovedPaths',
     metadataCopied: 'image:metadata-copied',
